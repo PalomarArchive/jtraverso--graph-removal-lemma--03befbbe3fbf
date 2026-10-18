@@ -1,0 +1,152 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "The graph removal lemma for every fixed graph"
+  description: >-
+    A Lean 4 / Mathlib formalization of the graph removal lemma of Erdős, Frankl and Rödl for an
+    arbitrary fixed finite graph H on k vertices: for every ε > 0 there is δ > 0, depending only
+    on H and ε, such that every finite graph on n vertices with fewer than δ nᵏ labelled copies of
+    H can be made H-free by deleting fewer than ε n² edges; equivalently (far form), a graph from
+    which at least ε n² edges must be deleted to destroy all copies of H has at least δ nᵏ labelled
+    copies. Also included is the counting lemma used in the proof: if parts s x (one for each
+    vertex x of H) are robustly dense with density at least d along the edges of H, with
+    2kη ≤ dᵏ and #(s x) ≥ 4k/dᵏ, then at least (dᵏ/4)ᵏ ∏ #(s x) injective maps send H into G with
+    f x ∈ s x. Mathlib has the regularity lemma and the triangle removal lemma, but not the
+    removal lemma for a general H.
+  authors:
+    - "Juan Pablo Traverso Gianini"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Juan Pablo Traverso Gianini"
+
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["05C35"]
+
+sources:
+  - title: "The asymptotic number of graphs not containing a fixed subgraph and a problem for hypergraphs having no exponent"
+    authors:
+      - "P. Erdős"
+      - "P. Frankl"
+      - "V. Rödl"
+    id: "doi:10.1007/BF01788085"
+    type: "paper"
+    location: "Graphs and Combinatorics 2 (1986), 113–121"
+    relationship: "formalizes"
+    note: >-
+      The removal lemma for a general fixed graph H, proved with the regularity lemma. The same
+      author's entry PALOMAR-2026-10-16-000024 formalizes the special case of cliques.
+    license: "all rights reserved"
+    author_endorsement: "n/a"
+  - title: "Graph removal lemmas"
+    authors:
+      - "David Conlon"
+      - "Jacob Fox"
+    id: "arXiv:1211.3487"
+    type: "paper"
+    location: "Surveys in Combinatorics 2013, London Math. Soc. Lecture Note Ser. 409; Section 2"
+    relationship: "background"
+    note: "The standard regularity-based proof: reduced graph, counting lemma, removal."
+    license: "all rights reserved"
+    author_endorsement: "not-contacted"
+
+related_formalizations:
+  - id: "PALOMAR-2026-10-16-000024 (jtraverso/turan-stability)"
+    relationship: "builds-on"
+    note: >-
+      The same author's Füredi / Erdős–Simonovits entry. Its library `StabilityLib/` (commit
+      3eb9903: clique counting in ε-uniform parts, clique removal, embedding lemma) is included
+      unchanged; this entry extends the clique case to every fixed graph H.
+  - id: "Mathlib: Mathlib/Combinatorics/SimpleGraph/Triangle/Removal.lean"
+    relationship: "independent"
+    note: "Mathlib's triangle removal lemma (the case H = K₃), proved separately."
+
+status:
+  scope: >-
+    Proved for every fixed finite graph H (vertex type β : Type with Fintype β), every ε > 0, and
+    every finite simple graph on a vertex type α : Type; the counting lemma for arbitrary
+    universes.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "autonomous"
+      models: ["Aristotle (Harmonic)"]
+      framework: "Aristotle CLI"
+      tool_setup: >-
+        Produced all proofs in one run from the formal statements and a proof plan (counting
+        lemma by greedy embedding, regularity and the reduced graph, contrapositive) on top of the
+        existing `StabilityLib`; the return was audited (statements and headers unchanged, no
+        added axioms) and rebuilt locally.
+      cost:
+        wall_time: "a few hours"
+        spend_usd: "not tracked"
+        hardware: "API-only"
+      prompting_notes: "Formal statements and proof plan supplied."
+    - method: "agent"
+      models: ["Claude Opus 5.5"]
+      framework: "Claude Code (Anthropic)"
+      tool_setup: >-
+        Statement design, proof plan, integration and review of the Aristotle return, and the
+        Palomar packaging, checked with `lake build` and `#print axioms` (Lean v4.35.0-rc3,
+        Mathlib c55e6e786f49471c72fbddbec5415808896aec1e).
+      cost:
+        wall_time: "about one hour"
+        spend_usd: "subscription-based"
+        hardware: "local machine"
+      prompting_notes: "Natural-language instructions in Spanish, directed by the author."
+  spend_usd: "subscription-based"
+  notes: >-
+    The results were chosen by the human author; the Lean proofs are AI-generated and
+    mechanically verified (no `sorry`, axioms limited to propext, Classical.choice and Quot.sound,
+    identical elaborated types for the Challenge/Solution pair).
+
+fidelity:
+  divergences: >-
+    Copies of H are Mathlib's `SimpleGraph.Copy` (injective graph homomorphisms), counted by
+    `SimpleGraph.labelledCopyCount`, so labelled copies are counted (each unlabelled copy
+    |Aut H| times); this changes δ only by a constant factor. "ε n²-far from H-free" is
+    `SimpleGraph.DeleteFar (fun G' ↦ H.Free G') (ε n²)`: every set of edges whose deletion makes
+    the graph H-free has at least ε n² edges. The removal statement gives a subgraph G' ≤ G with
+    #E(G) − #E(G') < ε n². The constant δ is chosen before the graph and works for every finite
+    vertex type α in `Type`. The counting lemma's robust density hypothesis is required only
+    along the edges of H, and its conclusion counts embeddings (injective maps), with explicit
+    constants.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Claude Opus 5.5 (AI agent in Claude Code, acting for the author)"
+  notes: >-
+    Agent review by Claude Opus 5.5, distinct from the mechanical verification: the agent
+    compared the statements with the Erdős–Frankl–Rödl removal lemma, checked the quantifier
+    order (δ depends only on H and ε) and the edge cases (H with no vertices, small graphs),
+    checked that the Aristotle return left every statement and header unchanged, and confirmed
+    by `lake build`, `#print axioms` and a comparison of the fully elaborated Challenge and
+    Solution types that the proofs use no `sorry` and only propext, Classical.choice and
+    Quot.sound. The author directed the work and approved the statements. No independent human
+    mathematical review has been performed. The result is classical; no mathematical novelty is
+    claimed.
+
+alignment:
+  namespace: "RemovalLemma"
+  statements:
+    - source: "Counting lemma for a fixed graph H in robustly dense parts"
+      lean: "RemovalLemma.card_copies_ge"
+      module: "Challenge"
+      status: "proved"
+    - source: "Erdős–Frankl–Rödl (1986): graph removal lemma, far form"
+      lean: "RemovalLemma.le_labelledCopyCount_of_deleteFar"
+      module: "Challenge"
+      status: "proved"
+    - source: "Erdős–Frankl–Rödl (1986): graph removal lemma"
+      lean: "RemovalLemma.graph_removal"
+      module: "Challenge"
+      status: "proved"
+
+acknowledgements: >-
+  Mathlib and the Lean community (in particular the formalization of Szemerédi's regularity lemma
+  by Yaël Dillies and Bhavik Mehta); Harmonic's Aristotle.
